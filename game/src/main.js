@@ -206,12 +206,14 @@ function drowned() {
 function debrief() {
   S.mode = "debrief"; sfx.win();
   const grade = GRADES.find(([min]) => S.score >= min)[1];
+  const maxScore = Math.max(...S.results.map(r => r.score));
   const rows = S.results.map(r =>
-    `<div class="row"><span>Night ${r.night} — ${r.name}</span><b>${r.steps} steps (par ${r.par}) · ${r.crates} crates · ${r.timeLeft}s left · ${r.score}</b></div>`).join("");
+    `<div class="row"><span>Night ${r.night} — ${r.name}</span><b>${r.steps} steps (par ${r.par}) · ${r.crates} crates · ${r.timeLeft}s left · ${r.score}</b></div>
+     <div class="bar" style="margin:2px 0 6px"><i style="width:${Math.round(100 * r.score / maxScore)}%"></i></div>`).join("");
   const crates = S.results.reduce((a, r) => a + r.crates, 0);
   showCard(`
     <h1>THE LAST FERRY SAILS</h1>
-    <div class="spec">9 nights · ${crates} of 27 crates aboard · final score ${S.score.toLocaleString("en-US")}</div>
+    <div class="spec">9 nights · ${crates} of 27 crates aboard · final score ${S.score.toLocaleString("en-US")} · ledger seed ${BASE_SEED}</div>
     ${rows}
     <p style="font-size:24px;color:#ffd98a"><b>${grade}</b></p>
     <p>Pak Darma rings the bell a third time — for Sari, this time.
@@ -358,9 +360,10 @@ window.advanceTime = ms => {
 function stageShot(kind) {
   // A believable late run: night 7, most of the par route walked,
   // crates in hand, dead ends flooded, chalk down, tide closing in.
-  S.kit = [REFITS[3], REFITS[2], REFITS[0]]; // compass, chalk, boots (LEDGER set bonus)
-  startNight(6, false);
-  S.score = 4180; S.nightScore = 640;
+  S.kit = [REFITS[3], REFITS[2]]; // compass + chalk (LEDGER set bonus)
+  startNight(7, false);
+  S.results = NIGHTS.slice(0, 7).map((n, i) => ({ night: i + 1, name: n.name, steps: 40 + i * 3, par: 38 + i * 3, crates: 3, deadEnds: 2, timeLeft: 40, score: 700 + i * 60 }));
+  S.score = 6120; S.nightScore = 640;
   const m = S.maze;
   const path = shortestPath(m.cells, m.w, m.h, m.start, m.exit);
   // Stage Sari mid-maze, where the cover frame can see her.
@@ -382,7 +385,7 @@ function stageShot(kind) {
   S.keysHeld = 1; S.chalkLeft = 4;
   m.deadEnds.slice(0, 5).forEach(c => S.flooded.add(c.y * m.w + c.x));
   [path[6], path[Math.floor(upto / 2)]].forEach(p => { if (p) S.chalk.add(p.y * m.w + p.x); });
-  S.tideLeft = 74;
+  S.tideLeft = 63;
   refreshSeen(); renderKit(S, REFITS, SET_BONUS); updateHud(S);
   if (kind === "refit") {
     S.cx = S.tx = S.px = m.exit.x; S.cy = S.ty = S.py = m.exit.y;
@@ -396,8 +399,9 @@ function stageShot(kind) {
     S.score = 8240; S.nightIndex = 8; setNightHead(S, NIGHTS[8]); updateHud(S);
     debrief();
   } else if (kind === "early") {
-    S.kit = [REFITS[0]];
-    startNight(1, false); S.score = 860;
+    S.kit = [REFITS[0], REFITS[5]];
+    startNight(4, false); S.score = 2860;
+    S.results = NIGHTS.slice(0, 4).map((n, i) => ({ night: i + 1, name: n.name, steps: 42, par: 40, crates: 3, deadEnds: 1, timeLeft: 44, score: 720 }));
     const m2 = S.maze;
     const path2 = shortestPath(m2.cells, m2.w, m2.h, m2.start, m2.exit);
     const up2 = Math.floor(path2.length * 0.5);
@@ -406,7 +410,18 @@ function stageShot(kind) {
       S.cx = S.tx = S.px = p.x; S.cy = S.ty = S.py = p.y;
       S.walked.add(p.y * m2.w + p.x); S.trail.push({ ...p }); markSeen(p.x, p.y);
     }
-    S.steps = up2 + 5; S.deadEnds = 1; S.cratesGot = 1;
+    // Stand Sari on a crank plate so gate + key + crate all read.
+    if (m2.gates[0]) {
+      const g = m2.gates[0]; g.open = true;
+      S.cx = S.tx = S.px = g.plateX; S.cy = S.ty = S.py = g.plateY;
+      S.walked.add(g.plateY * m2.w + g.plateX); S.trail.push({ x: g.plateX, y: g.plateY });
+      for (let dy = -3; dy <= 3; dy++) for (let dx = -3; dx <= 3; dx++) {
+        const nx = g.plateX + dx, ny = g.plateY + dy;
+        if (nx >= 0 && ny >= 0 && nx < m2.w && ny < m2.h) m2.cells[ny * m2.w + nx].seen = true;
+      }
+      toast("Crank plate! A sluice gate swings OPEN — brass key ahead");
+    }
+    S.steps = up2 + 5; S.deadEnds = 2; S.cratesGot = 2; S.keysHeld = 1;
     if (m2.crates[0]) m2.crates[0].taken = true;
     m2.deadEnds.slice(0, 2).forEach(c => S.flooded.add(c.y * m2.w + c.x));
     S.tideLeft = Math.round(S.tideTotal * 0.55);

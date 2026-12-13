@@ -5,8 +5,8 @@
 // the way out. Three.js is vendored under game/lib/ (no network).
 
 const C = {
-  water: 0x0f7a72, waterDeep: 0x073f4a, stone: 0xe2d2ac, stoneAlt: 0xd3ba8a,
-  cap: 0xa84a2c, capAlt: 0xbc5a32, wood: 0x7a4a26, woodDark: 0x5b3519,
+  water: 0x17a398, waterDeep: 0x073f4a, stone: 0xf2e3bc, stoneAlt: 0xe6cf9e,
+  cap: 0xc25430, capAlt: 0xd96f38, wood: 0x7a4a26, woodDark: 0x5b3519,
   gold: 0xffc94d, brass: 0xc9973f, iron: 0x3d4a52, crate: 0xa9743a,
   dress: 0xc93b4a, skin: 0xe8b48c, straw: 0xe8c96a, teal: 0x1fb6a6,
   roofBlue: 0x2e6f8e, leaf: 0x3f8e4d,
@@ -32,12 +32,12 @@ export function createWorld(canvas) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0x0a2e3d);
-  scene.fog = new THREE.Fog(0x0a2e3d, 34, 70);
+  scene.background = new THREE.Color(0x1a5a6e);
+  scene.fog = new THREE.Fog(0x1a5a6e, 40, 85);
   const camera = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 120);
 
-  scene.add(new THREE.HemisphereLight(0xbfe3dd, 0x1c3a34, 0.95));
-  const sun = new THREE.DirectionalLight(0xffe3b3, 1.55);
+  scene.add(new THREE.HemisphereLight(0xd8f4ec, 0x2a4a3a, 1.25));
+  const sun = new THREE.DirectionalLight(0xffe9c0, 1.95);
   sun.position.set(14, 22, 8); sun.castShadow = true;
   sun.shadow.mapSize.set(2048, 2048);
   sun.shadow.camera.left = -18; sun.shadow.camera.right = 18;
@@ -127,7 +127,7 @@ export function createWorld(canvas) {
       const rad = Math.max(m.w, m.h) * 0.72 + 3.5 + rnd() * 5;
       const hx = Math.cos(ang) * rad, hz = Math.sin(ang) * rad * 0.78;
       const hh = 1 + rnd() * 2.4;
-      group.add(box(1.6 + rnd() * 1.6, hh, 1.6 + rnd(), 0x14424f, hx, hh / 2 - 0.4, hz));
+      group.add(box(1.6 + rnd() * 1.6, hh, 1.6 + rnd(), 0x1f6274, hx, hh / 2 - 0.4, hz));
       const roof = new THREE.Mesh(new THREE.ConeGeometry(1.5 + rnd(), 0.8, 4),
         mat(rnd() < 0.5 ? 0x8a4526 : 0x1f5568));
       roof.rotation.y = Math.PI / 4; roof.position.set(hx, hh + 0.05, hz);
@@ -238,7 +238,7 @@ export function createWorld(canvas) {
     sh.add(cyl(0.34, 0.38, 0.06, C.teal, 0, 0.03, 0, 20));
     group.add(sh);
 
-    dyn.player = buildPlayer(); dyn.player.scale.setScalar(1.52); group.add(dyn.player);
+    dyn.player = buildPlayer(); dyn.player.scale.setScalar(1.72); group.add(dyn.player);
     const pring = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.05, 8, 28),
       new THREE.MeshBasicMaterial({ color: 0xffd98a }));
     pring.rotation.x = Math.PI / 2; pring.position.y = 0.10; dyn.player.add(pring);
@@ -254,8 +254,8 @@ export function createWorld(canvas) {
     const w = canvas.clientWidth || innerWidth, h = canvas.clientHeight || innerHeight;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    const span = Math.max(maze.w * 1.18, maze.h * 1.55);
-    const dist = span * 1.17;
+    const span = Math.max(maze.w * 1.10, maze.h * 1.44);
+    const dist = span * 1.10;
     camera.position.set(0, dist * 0.88, dist * 0.60);
     camera.lookAt(0, 0, maze.h * 0.02);
     camera.updateProjectionMatrix();

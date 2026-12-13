@@ -69,6 +69,7 @@ export function updateHud(state) {
   $("crates").textContent = `${state.cratesGot} / ${state.maze.crates.length}`;
   $("keys").textContent = state.keysHeld;
   $("chalk").textContent = state.chalkLeft;
+  $("totalcrates").textContent = `${(state.results||[]).reduce((a,r)=>a+r.crates,0) + state.cratesGot} / 27`;
   $("score").textContent = state.score.toLocaleString("en-US");
   const pct = Math.round(100 * state.seenCount / (state.maze.w * state.maze.h));
   $("explored").textContent = pct + "%";
