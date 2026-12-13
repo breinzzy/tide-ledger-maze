@@ -1,4 +1,7 @@
-// TIDE LEDGER — 9 nights, 27 crates, 12 crank gates, 18 refits, 1 last ferry.
+// TIDE LEDGER v2 — 9 nights, 27 crates, 12 crank gates, 18 refits, 1 last ferry.
+// v2 after round 3 (rank 1530/12800): dawn-bright palette, bigger maze and
+// keeper in frame, campaign crate total in the HUD, a crank-gate screenshot,
+// and a debrief with per-night score bars and the ledger seed.
 // A 3D maze campaign (Node 22, standard library only): Sari, sluice keeper of a
 // sinking market town, crosses the canal maze each night to Pak Darma's ferry
 // bell before the tide clock runs out. Wrong turns flood (+6s of tide), crank
